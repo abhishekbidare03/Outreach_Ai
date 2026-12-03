@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Outreach Assistant</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ── Top bar ── -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor"/>
+          <path d="M7 8.5h10M7 12h6.5" stroke="var(--accent-ink)" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M7 16.5l2.2-1.6H16" stroke="var(--accent-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Outreach Assistant</span>
+      </div>
+      <button class="engine-badge" id="engine-badge" type="button" title="Which engine writes your drafts — click to change">
+        <span class="engine-dot" aria-hidden="true"></span>
+        <span id="engine-label">Local drafts</span>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-compose"  data-tab="compose"  aria-selected="true">Compose</button>
+      <button class="tab" role="tab" id="tab-recent"   data-tab="recent"   aria-selected="false">Recent</button>
+      <button class="tab" role="tab" id="tab-settings" data-tab="settings" aria-selected="false">Settings</button>
+    </nav>
+
+    <main class="views">
+
+      <!-- ════════════════ COMPOSE ════════════════ -->
+      <section class="view" id="view-compose" role="tabpanel" aria-labelledby="tab-compose">
+
+        <!-- Not on a profile -->
+        <div class="state" id="state-empty">
+          <div class="empty">
+            <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+              <rect x="6" y="10" width="44" height="36" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+              <circle cx="20" cy="25" r="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <path d="M12 39c1.5-4.5 4.5-6.5 8-6.5s6.5 2 8 6.5" stroke="var(--accent)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M32 22h12M32 28h9M32 34h6" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h2 id="empty-title">Open a LinkedIn profile</h2>
+            <p id="empty-text">Go to someone's profile on linkedin.com and this panel will read it, so you can draft a personal message in seconds.</p>
+          </div>
+        </div>
+
+        <!-- Reading -->
+        <div class="state" id="state-loading" hidden aria-busy="true">
+          <div class="card profile-card skeleton-card">
+            <div class="sk sk-avatar"></div>
+            <div class="sk-lines"><div class="sk sk-line w60"></div><div class="sk sk-line w90"></div><div class="sk sk-line w40"></div></div>
+          </div>
+          <p class="muted center small">Reading profile…</p>
+        </div>
+
+        <!-- Error -->
+        <div class="state" id="state-error" hidden>
+          <div class="empty">
+            <h2>Couldn't read this profile</h2>
+            <p id="error-text"></p>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn btn-primary" id="retry-btn" type="button">Try again</button>
+              <button class="btn btn-secondary" id="diagnose-btn" type="button" title="Copies what the reader saw on this page, so the problem can be fixed">Copy page details</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Own profile -->
+        <div class="state" id="state-self" hidden>
+          <div class="empty">
+            <h2>This is your profile</h2>
+            <p>Want to use it to tell the assistant who you are? You can review everything before saving.</p>
+            <button class="btn btn-primary" id="use-self-btn" type="button">Use my profile details</button>
+          </div>
+        </div>
+
+        <!-- Ready -->
+        <div class="state" id="state-ready" hidden>
+
+          <!-- Step 1: the person -->
+          <div class="step-head"><span class="step-num">1</span><h2>Who you're writing to</h2></div>
+          <div class="card profile-card">
+            <div class="profile-top">
+              <div class="avatar" id="p-avatar" aria-hidden="true"></div>
+              <div class="profile-main">
+                <div class="name-row">
+                  <div class="profile-name" id="p-name"></div>
+                  <button class="icon-btn icon-btn-sm" id="reread-btn" type="button" title="Read the profile again" aria-label="Read the profile again">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+                <div class="profile-headline" id="p-headline"></div>
+                <label class="conn-chip" id="conn-chip" title="Detected from the profile. Wrong? Change it here.">
+                  <span class="conn-dot" aria-hidden="true"></span>
+                  <select id="conn-select" aria-label="Connection status">
+                    <option value="connected">Connected</option>
+                    <option value="not_connected">Not connected</option>
+                    <option value="pending">Invite pending</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <details class="facts" id="facts-panel">
+              <summary>
+                <span class="facts-title">Using</span>
+                <span class="facts-preview" id="facts-preview"></span>
+                <span class="facts-edit">Edit <svg class="chev" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></span>
+              </summary>
+              <p class="muted small facts-help">Only ticked details go into your message. Click any text to edit it.</p>
+              <ul class="fact-list" id="fact-list"></ul>
+              <div class="facts-missing" id="facts-missing" hidden>
+                <span class="muted small" id="facts-missing-text"></span>
+                <button class="btn-link" id="load-more-btn" type="button" title="Scrolls the LinkedIn page once so it loads lower sections, then returns to where you were">Load more details</button>
+              </div>
+            </details>
+          </div>
+
+          <div class="banner banner-info" id="history-banner" hidden></div>
+
+          <!-- Step 2: the message -->
+          <div class="step-head"><span class="step-num">2</span><h2>Your message</h2></div>
+          <div class="card form-card">
+            <div class="field">
+              <div class="field-label">Purpose</div>
+              <div class="chips" id="purpose-chips" role="radiogroup" aria-label="Purpose"></div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">Send as</div>
+              <div class="segmented" id="channel-seg" role="radiogroup" aria-label="Send as"></div>
+              <p class="field-hint" id="channel-hint"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="context-input"><span id="context-label">Anything to add?</span> <span class="optional">optional</span></label>
+              <textarea id="context-input" class="input textarea" rows="2" maxlength="500"></textarea>
+              <p class="field-hint" id="context-hint"></p>
+              <div class="chips chips-suggest" id="context-suggest"></div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">Tone</div>
+              <div class="segmented" id="tone-seg" role="radiogroup" aria-label="Tone"></div>
+            </div>
+          </div>
+
+          <div class="banner banner-error" id="gen-error" hidden></div>
+
+          <!-- Step 3: the drafts -->
+          <section class="results" id="results" hidden aria-live="polite">
+            <div class="step-head">
+              <span class="step-num">3</span><h2>Your drafts</h2>
+              <span class="muted small step-sub" id="results-sub">Ranked best first</span>
+            </div>
+            <div id="variant-list"></div>
+          </section>
+
+          <div class="spacer"></div>
+        </div>
+
+        <div class="action-bar" id="action-bar" hidden>
+          <button class="btn btn-primary btn-block" id="generate-btn" type="button">
+            <span class="spinner" aria-hidden="true" hidden></span>
+            <span id="generate-label">Draft 3 messages</span>
+          </button>
+          <div class="action-foot muted small"><span id="engine-foot"></span><span class="kbd-hint">Ctrl + Enter</span></div>
+        </div>
+      </section>
+
+      <!-- ════════════════ RECENT ════════════════ -->
+      <section class="view" id="view-recent" role="tabpanel" aria-labelledby="tab-recent" hidden>
+        <div class="recent-tools">
+          <input id="recent-search" class="input" type="search" placeholder="Search people, companies, messages" aria-label="Search history" />
+          <div class="segmented segmented-sm" id="recent-filter" role="radiogroup" aria-label="Filter">
+            <button type="button" role="radio" data-v="all" aria-checked="true">All</button>
+            <button type="button" role="radio" data-v="inserted" aria-checked="false">Inserted</button>
+            <button type="button" role="radio" data-v="copied" aria-checked="false">Copied</button>
+            <button type="button" role="radio" data-v="drafted" aria-checked="false">Drafted</button>
+          </div>
+        </div>
+        <div id="recent-list"></div>
+        <div class="empty" id="recent-empty" hidden>
+          <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="8" fill="var(--surface-2)" stroke="var(--border)"/><path d="M16 20h16M16 26h12M16 32h8" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <h2 id="recent-empty-title">No messages yet</h2>
+          <p id="recent-empty-text">Drafts you copy or insert will appear here, so you never message the same person twice by accident.</p>
+        </div>
+        <div class="recent-foot" id="recent-foot" hidden>
+          <button class="btn-link danger" id="clear-history-btn" type="button">Clear history</button>
+        </div>
+      </section>
+
+      <!-- ════════════════ SETTINGS ════════════════ -->
+      <section class="view" id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+
+        <section class="card settings-section" id="sec-profile">
+          <h2>About you</h2>
+          <p class="muted small">Used to write messages that sound like you. Stored only on this device.</p>
+          <div class="profile-form" id="settings-profile-form"></div>
+          <button class="btn btn-primary" id="save-profile-btn" type="button">Save profile</button>
+        </section>
+
+        <section class="card settings-section" id="sec-ai">
+          <h2>AI engine</h2>
+          <p class="muted small">Local drafts are free and never leave your device. For better writing, add your own Claude or Gemini key — Gemini has a free tier.</p>
+          <div class="engine-options" id="engine-options" role="radiogroup" aria-label="Engine">
+            <label class="engine-option"><input type="radio" name="engine" value="local" /><span><strong>Local drafts</strong><small>Free · offline · no key</small></span></label>
+            <label class="engine-option"><input type="radio" name="engine" value="claude" /><span><strong>Claude</strong><small>Anthropic · your key</small></span></label>
+            <label class="engine-option"><input type="radio" name="engine" value="gemini" /><span><strong>Gemini</strong><small>Google · your key</small></span></label>
+          </div>
+
+          <div class="key-block" id="key-block" hidden>
+            <label class="field-label" for="key-input"><span id="key-label">API key</span> <a class="btn-link small" id="key-link" target="_blank" rel="noopener">Get a key</a></label>
+            <div class="key-row">
+              <input id="key-input" class="input mono" type="password" autocomplete="off" spellcheck="false" />
+              <button class="icon-btn" id="key-toggle" type="button" aria-label="Show key" title="Show key">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+              </button>
+              <button class="btn btn-secondary" id="key-test-btn" type="button">Test &amp; save</button>
+            </div>
+            <div class="key-status small" id="key-status" role="status"></div>
+
+            <label class="field-label" for="model-select">Model</label>
+            <select id="model-select" class="input"></select>
+
+            <label class="field-label" for="ai-instructions">Writing preferences <span class="optional">applied to every AI draft</span></label>
+            <textarea id="ai-instructions" class="input textarea" rows="3" maxlength="600"
+              placeholder="e.g. Start with “Hi”, never “Dear”. Keep it under 4 lines. Always mention my portfolio: priya.dev"></textarea>
+            <p class="field-hint" id="ai-instructions-status">For one message only, write it in the “Anything to add?” box on Compose instead.</p>
+
+            <details class="disclosure">
+              <summary>What gets sent, and where</summary>
+              <ul>
+                <li>Only when you press <strong>Draft</strong> or a refine button.</li>
+                <li>The profile details you ticked, your own profile, your note for the message, and your writing preferences.</li>
+                <li>Sent directly from this browser to <span id="vendor-name">the provider</span> with your key. There is no server of ours in between.</li>
+                <li>Your key is stored on this device only and is sent only to that provider.</li>
+              </ul>
+            </details>
+          </div>
+        </section>
+
+        <section class="card settings-section" id="sec-prefs">
+          <h2>Preferences</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="pref-purpose">Default purpose</label>
+              <select id="pref-purpose" class="input"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pref-tone">Default tone</label>
+              <select id="pref-tone" class="input"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="pref-premium">LinkedIn Premium</label>
+              <select id="pref-premium" class="input">
+                <option value="auto">Detect automatically</option>
+                <option value="yes">Yes — 300-char notes</option>
+                <option value="no">No — 200-char notes</option>
+              </select>
+              <p class="field-hint" id="premium-hint"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card settings-section" id="sec-privacy">
+          <h2>Privacy &amp; data</h2>
+          <label class="switch-row">
+            <span><strong>Keep message history</strong><small>Shows "you messaged them before" warnings.</small></span>
+            <input type="checkbox" id="pref-history" class="switch" />
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="export-btn" type="button">Export my data</button>
+            <button class="btn btn-danger" id="delete-all-btn" type="button">Delete all data</button>
+          </div>
+          <details class="disclosure">
+            <summary>Why the extension asks for each permission</summary>
+            <ul>
+              <li><strong>linkedin.com</strong> — to read the profile you are viewing and put your draft into LinkedIn's note or message box, only when you ask.</li>
+              <li><strong>api.anthropic.com, generativelanguage.googleapis.com</strong> — used only if you add your own key.</li>
+              <li><strong>Storage</strong> — keeps your profile, settings and history on this device.</li>
+              <li><strong>Side panel, active tab, scripting</strong> — to show this panel next to LinkedIn and talk to the open tab.</li>
+              <li>No browsing history, no tracking, no analytics. The extension never sends a message for you.</li>
+            </ul>
+          </details>
+        </section>
+
+        <p class="muted small center" id="version-line"></p>
+      </section>
+    </main>
+
+    <!-- ════════════════ ONBOARDING ════════════════ -->
+    <div class="overlay" id="onboarding" hidden>
+      <div class="onboard">
+        <div class="onboard-head">
+          <div class="steps" aria-hidden="true"><span class="step-dot"></span><span class="step-dot"></span><span class="step-dot"></span></div>
+          <button class="btn-link small" id="ob-skip" type="button">Skip for now</button>
+        </div>
+
+        <div class="ob-step" data-step="1">
+          <h2>First, who are you?</h2>
+          <p class="muted">Messages read better when they sound like you. This stays on your device.</p>
+          <button class="btn btn-secondary btn-block" id="ob-from-linkedin" type="button" hidden>Fill in from my LinkedIn profile</button>
+          <div class="profile-form" id="ob-profile-form" data-subset="identity"></div>
+        </div>
+
+        <div class="ob-step" data-step="2" hidden>
+          <h2>What do you use LinkedIn for?</h2>
+          <p class="muted">Pick any. This sets your default message purpose.</p>
+          <div class="chips chips-lg" id="ob-goals"></div>
+        </div>
+
+        <div class="ob-step" data-step="3" hidden>
+          <h2>How should you sound?</h2>
+          <div class="field">
+            <div class="field-label">Default tone</div>
+            <div class="segmented" id="ob-tone" role="radiogroup" aria-label="Default tone"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="ob-contact">Contact line <span class="optional">optional</span></label>
+            <input id="ob-contact" class="input" type="text" placeholder="e.g. priya@example.com · +91 98xxxxxx" />
+            <p class="field-hint">Added to job, referral, hiring and collaboration messages. Leave empty and drafts will show a <code>[your email / phone]</code> spot for you to fill.</p>
+          </div>
+        </div>
+
+        <div class="onboard-foot">
+          <button class="btn btn-secondary" id="ob-back" type="button" hidden>Back</button>
+          <button class="btn btn-primary" id="ob-next" type="button">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ MODAL ════════════════ -->
+    <div class="overlay" id="modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title"></h2>
+        <div id="modal-body"></div>
+        <div class="modal-actions" id="modal-actions"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <template id="tpl-profile-fields">
+    <div class="field" data-group="identity">
+      <label class="field-label" for="{p}-name">Your name</label>
+      <input id="{p}-name" data-field="name" class="input" type="text" autocomplete="name" placeholder="Priya Sharma" />
+    </div>
+    <div class="grid-2" data-group="identity">
+      <div class="field">
+        <label class="field-label" for="{p}-role">Your role</label>
+        <input id="{p}-role" data-field="role" class="input" type="text" placeholder="Data Analyst" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="{p}-company">Company <span class="optional">optional</span></label>
+        <input id="{p}-company" data-field="company" class="input" type="text" placeholder="Acme" />
+      </div>
+    </div>
+    <div class="field" data-group="identity">
+      <label class="field-label" for="{p}-pitch">What you do, in one line</label>
+      <textarea id="{p}-pitch" data-field="pitch" class="input textarea" rows="2" maxlength="160" placeholder="I turn messy sales data into dashboards teams actually use."></textarea>
+    </div>
+    <div class="field" data-group="identity">
+      <div class="field-label">Résumé <span class="optional">optional · read on this device</span></div>
+      <label class="drop" data-resume tabindex="0">
+        <input type="file" accept="application/pdf,.pdf" hidden />
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-resume-label>Drop a PDF or click to choose — we pull out skills and achievements for you to review.</span>
+      </label>
+      <div class="small" data-resume-status role="status"></div>
+    </div>
+    <div class="field" data-group="highlights">
+      <label class="field-label" for="{p}-skills">Top skills <span class="optional">comma-separated</span></label>
+      <input id="{p}-skills" data-field="skills" class="input" type="text" placeholder="SQL, Power BI, Python" />
+    </div>
+    <div class="field" data-group="highlights">
+      <label class="field-label" for="{p}-achievements">Achievements <span class="optional">one per line</span></label>
+      <textarea id="{p}-achievements" data-field="achievements" class="input textarea" rows="3" placeholder="Built a churn model that cut cancellations by 12%"></textarea>
+    </div>
+    <div class="grid-2" data-group="highlights">
+      <div class="field">
+        <label class="field-label" for="{p}-years">Years of experience</label>
+        <input id="{p}-years" data-field="years" class="input" type="text" placeholder="3+" />
+      </div>
+      <div class="field">
+        <label class="field-label" for="{p}-contact">Contact line</label>
+        <input id="{p}-contact" data-field="contact" class="input" type="text" placeholder="priya@example.com" />
+      </div>
+    </div>
+    <div class="field" data-group="highlights">
+      <div class="field-label">Goals</div>
+      <div class="chips" data-field="goals"></div>
+    </div>
+  </template>
+
+  <script src="vendor/pdf.min.js"></script>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
