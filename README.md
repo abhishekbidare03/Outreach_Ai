@@ -6,7 +6,7 @@ Draft personal LinkedIn messages in a Chrome side panel. Review the profile deta
 
 ![Version](https://img.shields.io/badge/version-4.0.0-blue) ![Chrome extension](https://img.shields.io/badge/Chrome-Manifest%20V3-green) ![Build](https://img.shields.io/badge/build-not%20required-lightgrey)
 
-## ✨ What it does
+##  What it does
 
 - Reads the LinkedIn profile you have open and shows the details it plans to use. You can edit or exclude them before drafting.
 - Creates three ranked drafts for a connection note, message, or InMail, depending on the available channel.
@@ -14,7 +14,7 @@ Draft personal LinkedIn messages in a Chrome side panel. Review the profile deta
 - Lets you adjust and edit a draft, then inserts it into LinkedIn's compose box. **It never clicks Send.**
 - Keeps your settings and recent drafts in this browser.
 
-## 🚀 Install and launch
+##  Install and launch
 
 This repository contains the extension itself. There is no installer, npm command, or build step.
 
@@ -29,7 +29,7 @@ If you cloned this repository with Git, start at step 3 and select the cloned pr
 
 > **After downloading an update:** replace the project files, click **Reload** on the extension card at `chrome://extensions`, and refresh the LinkedIn tab. If you downloaded a new ZIP into a different folder, load that folder and remove the old extension entry to avoid duplicates.
 
-## ✍️ Compose a message
+##  Compose a message
 
 1. **Review the person.** The panel shows their name, headline, connection status, and the profile facts it will use. Edit or untick anything inaccurate. LinkedIn may load lower sections only after you scroll; use **Load more details** if needed.
 2. **Choose your message.** Select a purpose such as Connect, Job, Referral, Hiring, Collaborate, Follow-up, Thank you, or Custom. The panel indicates which sending channels are available. Add your own context and choose a tone.
@@ -37,7 +37,7 @@ If you cloned this repository with Git, start at step 3 and select the cloned pr
 
 For connection notes, the panel uses the character limit shown by LinkedIn. Channel availability also depends on the recipient's connection status and LinkedIn's current interface.
 
-## 🤖 Draft engines
+##  Draft engines
 
 | Engine | Setup | Data sent to the provider |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ For connection notes, the panel uses the character limit shown by LinkedIn. Chan
 
 Before the first AI draft, the panel shows what it will send. AI requests go directly from the extension to the selected provider; this project has no backend server. Provider usage may be subject to the provider's limits or charges. API keys and settings are stored locally in Chrome.
 
-## 🔒 Privacy and permissions
+##  Privacy and permissions
 
 | Permission or site access | Why it is used |
 | --- | --- |
@@ -58,7 +58,7 @@ Before the first AI draft, the panel shows what it will send. AI requests go dir
 
 The extension requests no browsing-history permission. It includes no analytics or account system. In **Settings → Privacy & data**, you can export or delete its locally stored data. Résumé PDFs are read on your device; you review any extracted highlights before saving them.
 
-## 🛠️ Troubleshooting
+##  Troubleshooting
 
 | Problem | What to try |
 | --- | --- |
@@ -72,7 +72,7 @@ The extension requests no browsing-history permission. It includes no analytics 
 
 LinkedIn changes its interface, so profile reading and insertion may need updates when its page structure changes. Drafts and history do not sync between browsers or devices.
 
-## 📁 Project structure
+##  Project structure
 
 ```text
 manifest.json          Chrome extension manifest and permissions
